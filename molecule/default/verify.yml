@@ -17,6 +17,12 @@
         that:
           - renew_timer.stdout == 'enabled'
 
+    - name: Create the stand-in certificate directory
+      ansible.builtin.file:
+        path: /srv/certbot-test/source
+        state: directory
+        mode: "0700"
+
     - name: Create stand-in certificate files to copy
       ansible.builtin.copy:
         content: "stand-in\n"
