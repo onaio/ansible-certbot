@@ -16,3 +16,56 @@
       ansible.builtin.assert:
         that:
           - renew_timer.stdout == 'enabled'
+
+    - name: Create stand-in certificate files to copy
+      ansible.builtin.copy:
+        content: "stand-in\n"
+        dest: "/srv/certbot-test/source/{{ item }}"
+        mode: "0600"
+      loop:
+        - cert.pem
+        - fullchain.pem
+        - privkey.pem
+        - chain.pem
+
+    - name: Create an existing restricted key directory
+      ansible.builtin.file:
+        path: /srv/certbot-test/existing-private
+        state: directory
+        mode: "0710"
+
+    - name: Copy the files into an existing key directory
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+        tasks_from: copy-files.yml
+      vars:
+        certbot_crt: /srv/certbot-test/source/cert.pem
+        certbot_fullchain: /srv/certbot-test/source/fullchain.pem
+        certbot_key: /srv/certbot-test/source/privkey.pem
+        certbot_chain: /srv/certbot-test/source/chain.pem
+        certbot_dest_cert_file: /srv/certbot-test/public/cert.pem
+        certbot_dest_key_file: /srv/certbot-test/existing-private/privkey.pem
+
+    - name: Copy the key into a new key-only directory
+      ansible.builtin.include_role:
+        name: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}"
+        tasks_from: copy-files.yml
+      vars:
+        certbot_key: /srv/certbot-test/source/privkey.pem
+        certbot_dest_key_file: /srv/certbot-test/new-private/privkey.pem
+
+    - name: Read the destination directory modes
+      ansible.builtin.stat:
+        path: "/srv/certbot-test/{{ item }}"
+      register: certbot_test_dirs
+      loop:
+        - existing-private
+        - new-private
+        - public
+
+    - name: Assert the key directories stay restricted
+      ansible.builtin.assert:
+        that:
+          - certbot_test_dirs.results[0].stat.mode == '0710'
+          - certbot_test_dirs.results[1].stat.mode == '0700'
+          - certbot_test_dirs.results[2].stat.mode == '0755'

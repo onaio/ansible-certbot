@@ -1,9 +1,15 @@
 ---
+- name: Check whether the SSL certificate directory exists
+  ansible.builtin.stat:
+    path: "{{ certbot_dest_cert_file | dirname }}"
+  register: certbot_cert_dir
+  when: certbot_dest_cert_file is defined
+
 - name: Make sure the SSL certificate directory exists
   ansible.builtin.file:
     path: "{{ certbot_dest_cert_file | dirname }}"
     state: directory
-    mode: "0755"
+    mode: "{{ certbot_cert_dir.stat.exists | ternary(omit, '0755') }}"
   when: certbot_dest_cert_file is defined
 
 - name: Copy SSL certificate file
@@ -14,11 +20,17 @@
     mode: preserve
   when: certbot_dest_cert_file is defined
 
+- name: Check whether the SSL fullchain directory exists
+  ansible.builtin.stat:
+    path: "{{ certbot_dest_fullchain_file | dirname }}"
+  register: certbot_fullchain_dir
+  when: certbot_dest_fullchain_file is defined
+
 - name: Make sure the SSL fullchain directory exists
   ansible.builtin.file:
     path: "{{ certbot_dest_fullchain_file | dirname }}"
     state: directory
-    mode: "0755"
+    mode: "{{ certbot_fullchain_dir.stat.exists | ternary(omit, '0755') }}"
   when: certbot_dest_fullchain_file is defined
 
 - name: Copy SSL fullchain file
@@ -29,11 +41,17 @@
     mode: preserve
   when: certbot_dest_fullchain_file is defined
 
+- name: Check whether the SSL key directory exists
+  ansible.builtin.stat:
+    path: "{{ certbot_dest_key_file | dirname }}"
+  register: certbot_key_dir
+  when: certbot_dest_key_file is defined
+
 - name: Make sure the SSL key directory exists
   ansible.builtin.file:
     path: "{{ certbot_dest_key_file | dirname }}"
     state: directory
-    mode: "0755"
+    mode: "{{ certbot_key_dir.stat.exists | ternary(omit, '0700') }}"
   when: certbot_dest_key_file is defined
 
 - name: Copy SSL key file
@@ -44,11 +62,17 @@
     mode: preserve
   when: certbot_dest_key_file is defined
 
+- name: Check whether the SSL chain directory exists
+  ansible.builtin.stat:
+    path: "{{ certbot_dest_chain_file | dirname }}"
+  register: certbot_chain_dir
+  when: certbot_dest_chain_file is defined
+
 - name: Make sure the SSL chain directory exists
   ansible.builtin.file:
     path: "{{ certbot_dest_chain_file | dirname }}"
     state: directory
-    mode: "0755"
+    mode: "{{ certbot_chain_dir.stat.exists | ternary(omit, '0755') }}"
   when: certbot_dest_chain_file is defined
 
 - name: Copy SSL chain file
