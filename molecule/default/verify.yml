@@ -68,6 +68,7 @@
         - existing-private
         - new-private
         - public
+        - new-private/privkey.pem
 
     - name: Assert the key directories stay restricted
       ansible.builtin.assert:
@@ -75,3 +76,4 @@
           - certbot_test_dirs.results[0].stat.mode == '0710'
           - certbot_test_dirs.results[1].stat.mode == '0700'
           - certbot_test_dirs.results[2].stat.mode == '0755'
+          - certbot_test_dirs.results[3].stat.mode == '0600'
